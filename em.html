@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horário Escolar — Ensino Médio</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --header: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: var(--header);
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .atpc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .atpc-pill {
+      background: #1e293b;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .legend {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .legend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend h3 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .legend-header button {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #111827;
+      font-size: 0.82rem;
+      background: #111827;
+      color: #fff;
+      cursor: pointer;
+    }
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legend-item {
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .legend-item:hover {
+      transform: translateY(-1px);
+    }
+    .legend-item.inactive {
+      opacity: 0.35;
+    }
+    .pair-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .single-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 780px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1100px) {
+      .pair-row { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .card h2 {
+      margin: 0;
+      padding: 10px 14px;
+      background: #111827;
+      color: #fff;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.78rem;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 5px 4px;
+      text-align: center;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+      color: #111827;
+    }
+    .time-col {
+      width: 78px;
+      background: #f9fafb;
+      font-weight: 700;
+      color: #374151;
+    }
+    .break-row td {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.02em;
+    }
+    .lesson {
+      color: #fff;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 4px 3px;
+      line-height: 1.18;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.28);
+    }
+    .lesson .prof {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+    .dimmed {
+      opacity: 0.16;
+    }
+    .note {
+      font-size: 0.82rem;
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Horário Escolar — Ensino Médio (14:20 – 19:20)</h1>
+  <div class="subtitle">Aulas de 50 minutos • Café: 16:00–16:10 (após 2ª aula) • Almoço/Janta: 18:40–17:40 (após 5ª aula) • Eletivas: Sexta, 1ª e 2ª aulas</div>
+
+  <div class="atpc-bar">
+    <div class="atpc-pill">Segunda (12:40–14:20): ATPCG</div>
+    <div class="atpc-pill">Terça (12:40–14:20): ATPC Humanas</div>
+    <div class="atpc-pill">Quarta (12:40–14:20): ATPC Linguagens</div>
+    <div class="atpc-pill">Quinta (12:40–14:20): ATPC Ciências</div>
+  </div>
+
+  <div class="note">
+    <strong>Atenção aos dados de entrada (em.xlsx):</strong> Na turma <strong>3ª ADM</strong>, as disciplinas <em>Gestão Financeira (3 aulas)</em> e <em>Inovação e Desenvolvimento (3 aulas)</em> estão sem professor definido na planilha. No <strong>1º B</strong>, o prof. <strong>Cléber</strong> soma 11 aulas (contando Eletivas).
+  </div>
+
+  <div class="legend">
+    <div class="legend-header">
+      <h3>Legenda de Cores por Professor (clique para filtrar)</h3>
+      <button onclick="resetFilter()">Mostrar Todos</button>
+    </div>
+    <div class="legend-grid" id="legendGrid"></div>
+  </div>
+
+  <div id="scheduleRoot"></div>
+
+  <script>
+    const PROF_COLORS = {
+      'ALESANDRA': '#D90429',
+      'AMANDA': '#7B2CBF',
+      'ANA CAROLINA': '#0077B6',
+      'CLÁUDIA': '#E85D04',
+      'CLÉBER': '#008000',
+      'GILIARD': '#3A0CA3',
+      'GRACIELE': '#C9184A',
+      'JOÃO HERNANI': '#1D3557',
+      'JOÃO MARCOS': '#0F766E',
+      'JUNINHO': '#B45309',
+      'KARINE': '#9D174D',
+      'LILIA': '#0E7490',
+      'MARCIELI': '#4D7C0F',
+      'MARCOS': '#6D28D9',
+      'PAULO': '#B91C1C',
+      'A DEFINIR': '#4B5563'
+    };
+
+    const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+    const SLOTS = [
+      { label: '1ª Aula\n14:20–15:10', idx: 0 },
+      { label: '2ª Aula\n15:10–16:00', idx: 1 },
+      { isBreak: true, text: 'CAFÉ • 16:00–16:10' },
+      { label: '3ª Aula\n16:10–17:00', idx: 2 },
+      { label: '4ª Aula\n17:00–17:50', idx: 3 },
+      { label: '5ª Aula\n17:50–18:40', idx: 4 },
+      { isBreak: true, text: 'ALMOÇO / JANTA • 18:40–17:40 (após 5ª aula)' },
+      { label: '6ª Aula\n17:40–18:30', idx: 5 },
+      { label: '7ª Aula\n18:30–19:20', idx: 6 }
+    ];
+
+    const DATA = {
+      '1ª A': [
+        [['Líng. Portug.', 'KARINE'], ['Biologia', 'ANA CAROLINA'], ['Filosofia', 'GILIARD'], ['Líng. Inglesa', 'AMANDA'], ['Eletivas', 'JOÃO HERNANI / PAULO']],
+        [['Líng. Portug.', 'KARINE'], ['Biologia', 'ANA CAROLINA'], ['Filosofia', 'GILIARD'], ['Líng. Inglesa', 'AMANDA'], ['Eletivas', 'JOÃO HERNANI / PAULO']],
+        [['Matemática', 'CLÉBER'], ['Ed. Física', 'JUNINHO'], ['Matemática', 'CLÉBER'], ['Arte', 'GRACIELE'], ['Líng. Portug.', 'KARINE']],
+        [['Matemática', 'CLÉBER'], ['Ed. Física', 'JUNINHO'], ['Matemática', 'CLÉBER'], ['Arte', 'GRACIELE'], ['Líng. Portug.', 'KARINE']],
+        [['História', 'PAULO'], ['História', 'PAULO'], ['Geografia', 'PAULO'], ['Física', 'ALESANDRA'], ['Física', 'ALESANDRA']],
+        [['Redação', 'KARINE'], ['Química', 'CLÉBER'], ['Educação Fin.', 'CLÉBER'], ['Química', 'CLÉBER'], ['Educação Fin.', 'CLÉBER']],
+        [['Fund. da LP', 'KARINE'], ['Projeto de Vida', 'CLÁUDIA'], ['Fund. da MAT', 'CLÉBER'], ['Redação', 'KARINE'], ['Geografia', 'PAULO']]
+      ],
+      '1º B': [
+        [['Matemática', 'CLÉBER'], ['Ed. Física', 'JUNINHO'], ['Biologia', 'JOÃO MARCOS'], ['Arte', 'GRACIELE'], ['Eletivas', 'CLÁUDIA / CLÉBER']],
+        [['Matemática', 'CLÉBER'], ['Ed. Física', 'JUNINHO'], ['Biologia', 'JOÃO MARCOS'], ['Arte', 'GRACIELE'], ['Eletivas', 'CLÁUDIA / CLÉBER']],
+        [['Líng. Portug.', 'KARINE'], ['Líng. Inglesa', 'AMANDA'], ['Filosofia', 'GILIARD'], ['Líng. Portug.', 'KARINE'], ['Matemática', 'CLÉBER']],
+        [['Líng. Portug.', 'KARINE'], ['Líng. Inglesa', 'AMANDA'], ['Filosofia', 'GILIARD'], ['Líng. Portug.', 'KARINE'], ['Matemática', 'CLÉBER']],
+        [['Geografia', 'PAULO'], ['Física', 'ALESANDRA'], ['História', 'PAULO'], ['História', 'PAULO'], ['Geografia', 'PAULO']],
+        [['Química', 'CLÉBER'], ['Redação', 'KARINE'], ['Educação Fin.', 'CLÉBER'], ['Redação', 'KARINE'], ['Química', 'CLÉBER']],
+        [['Fund. da MAT', 'CLÉBER'], ['Física', 'ALESANDRA'], ['Fund. da LP', 'KARINE'], ['Educação Fin.', 'CLÉBER'], ['Projeto de Vida', 'CLÁUDIA']]
+      ],
+      '2ª A': [
+        [['Física', 'ALESANDRA'], ['Líng. Inglesa', 'AMANDA'], ['Biologia', 'ANA CAROLINA'], ['Matemática', 'ALESANDRA'], ['Eletivas', 'KARINE / ALESANDRA']],
+        [['Física', 'ALESANDRA'], ['Líng. Inglesa', 'AMANDA'], ['Biologia', 'ANA CAROLINA'], ['Matemática', 'ALESANDRA'], ['Eletivas', 'KARINE / ALESANDRA']],
+        [['Sociologia', 'PAULO'], ['Matemática', 'ALESANDRA'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Geografia', 'PAULO'], ['Líng. Portug.', 'JOÃO HERNANI']],
+        [['Sociologia', 'PAULO'], ['Matemática', 'ALESANDRA'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Geografia', 'PAULO'], ['Líng. Portug.', 'JOÃO HERNANI']],
+        [['História', 'CLÁUDIA'], ['História', 'CLÁUDIA'], ['Química', 'CLÉBER'], ['Arte e Mídias', 'GRACIELE'], ['Ed. Física', 'JUNINHO']],
+        [['Educação Fin.', 'CLÉBER'], ['Liderança/Orat.', 'KARINE'], ['Redação', 'KARINE'], ['Química', 'CLÉBER'], ['Redação', 'KARINE']],
+        [['Fund. da MAT', 'ALESANDRA'], ['Liderança/Orat.', 'KARINE'], ['Educação Fin.', 'CLÉBER'], ['Fund. da LP', 'KARINE'], ['Projeto de Vida', 'CLÁUDIA']]
+      ],
+      '3ª A': [
+        [['Líng. Portug.', 'JOÃO HERNANI'], ['Biologia', 'JOÃO MARCOS'], ['Matemática', 'ALESANDRA'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Geografia', 'PAULO']],
+        [['Líng. Portug.', 'JOÃO HERNANI'], ['Biologia', 'JOÃO MARCOS'], ['Matemática', 'ALESANDRA'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Geografia', 'PAULO']],
+        [['Aprof. Geografia', 'MARCOS'], ['Atualidades', 'PAULO'], ['História', 'CLÁUDIA'], ['Inglês', 'AMANDA'], ['Aprof. Sociologia', 'PAULO']],
+        [['Aprof. Geografia', 'MARCOS'], ['Atualidades', 'PAULO'], ['História', 'CLÁUDIA'], ['Inglês', 'AMANDA'], ['Aprof. Sociologia', 'PAULO']],
+        [['Matemática', 'ALESANDRA'], ['Matemática', 'ALESANDRA'], ['Aprof. Filosofia', 'GILIARD'], ['Aprof. Filosofia', 'GILIARD'], ['Ed. Física', 'JUNINHO']],
+        [['Física', 'CLÉBER'], ['Química', 'CLÉBER'], ['Fund. da MAT', 'ALESANDRA'], ['Fund. da LP', 'KARINE'], ['Redação', 'KARINE']],
+        [['Física', 'CLÉBER'], ['Química', 'CLÉBER'], ['Fund. da MAT', 'ALESANDRA'], ['Fund. da LP', 'KARINE'], ['Redação', 'KARINE']]
+      ],
+      '3ª ADM': [
+        [['Gestão de Oper.', 'MARCIELI'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Gestão de Oper.', 'MARCIELI'], ['Matemática', 'ALESANDRA']],
+        [['Gestão de Oper.', 'MARCIELI'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Líng. Portug.', 'JOÃO HERNANI'], ['Gestão de Oper.', 'MARCIELI'], ['Matemática', 'ALESANDRA']],
+        [['Comunicação Emp.', 'LILIA'], ['Marketing Estr.', 'LILIA'], ['Projeto Multidisc.', 'LILIA'], ['Gestão Financeira', 'A DEFINIR'], ['Inovação e Des.', 'A DEFINIR']],
+        [['Comunicação Emp.', 'LILIA'], ['Marketing Estr.', 'LILIA'], ['Projeto Multidisc.', 'LILIA'], ['Gestão Financeira', 'A DEFINIR'], ['Inovação e Des.', 'A DEFINIR']],
+        [['Matemática', 'ALESANDRA'], ['Matemática', 'ALESANDRA'], ['História', 'CLÁUDIA'], ['História', 'CLÁUDIA'], ['Ed. Física', 'JUNINHO']],
+        [['Redação', 'JOÃO HERNANI'], ['Física', 'ALESANDRA'], ['Comunicação Emp.', 'LILIA'], ['Marketing Estr.', 'LILIA'], ['Projeto Multidisc.', 'LILIA']],
+        [['Redação', 'JOÃO HERNANI'], ['Física', 'ALESANDRA'], ['Gestão Financeira', 'A DEFINIR'], ['Inovação e Des.', 'A DEFINIR'], ['Projeto de Vida', 'CLÁUDIA']]
+      ]
+    };
+
+    let selectedProf = 'ALL';
+    const legendGrid = document.getElementById('legendGrid');
+
+    function renderLegend() {
+      legendGrid.innerHTML = '';
+      Object.keys(PROF_COLORS).sort().forEach(p => {
+        const chip = document.createElement('div');
+        chip.className = 'legend-item' + (selectedProf !== 'ALL' && selectedProf !== p ? ' inactive' : '');
+        chip.style.background = PROF_COLORS[p];
+        chip.textContent = p;
+        chip.onclick = () => {
+          selectedProf = (selectedProf === p) ? 'ALL' : p;
+          renderLegend();
+          render();
+        };
+        legendGrid.appendChild(chip);
+      });
+    }
+
+    function getBgColor(profStr) {
+      const mainProf = profStr.split('/')[0].trim();
+      return PROF_COLORS[mainProf] || '#374151';
+    }
+
+    function matchesProf(profStr, filter) {
+      if (filter === 'ALL') return true;
+      return profStr.split('/').map(s => s.trim()).includes(filter);
+    }
+
+    function buildCard(clsName, pFilter) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      let html = `<h2><span>${clsName}</span><span style="font-size:0.8rem;opacity:0.85;">35 aulas/semana</span></h2>`;
+      html += `<table><thead><tr><th class="time-col">Horário</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+
+      SLOTS.forEach(slot => {
+        if (slot.isBreak) {
+          html += `<tr class="break-row"><td colspan="6">${slot.text}</td></tr>`;
+        } else {
+          html += `<tr><td class="time-col">${slot.label.replace('\n', '<br>')}</td>`;
+          for (let d = 0; d < 5; d++) {
+            const [subj, prof] = DATA[clsName][slot.idx][d];
+            const dim = matchesProf(prof, pFilter) ? '' : 'dimmed';
+            const bg = getBgColor(prof);
+            html += `<td class="${dim}"><div class="lesson" style="background:${bg}">${subj}<span class="prof">${prof}</span></div></td>`;
+          }
+          html += `</tr>`;
+        }
+      });
+
+      html += `</tbody></table>`;
+      card.innerHTML = html;
+      return card;
+    }
+
+    function render() {
+      const root = document.getElementById('scheduleRoot');
+      root.innerHTML = '';
+
+      const pairs = [['1ª A', '1º B'], ['2ª A', '3ª A']];
+      pairs.forEach(pair => {
+        const row = document.createElement('div');
+        row.className = 'pair-row';
+        pair.forEach(cls => row.appendChild(buildCard(cls, selectedProf)));
+        root.appendChild(row);
+      });
+
+      const lastRow = document.createElement('div');
+      lastRow.className = 'single-row';
+      lastRow.appendChild(buildCard('3ª ADM', selectedProf));
+      root.appendChild(lastRow);
+    }
+
+    function resetFilter() {
+      selectedProf = 'ALL';
+      renderLegend();
+      render();
+    }
+
+    renderLegend();
+    render();
+  </script>
+</body>
+</html>
