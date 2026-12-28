@@ -203,7 +203,7 @@
     </header>
 
     <div class="legend" id="legend">
-      <span class="legend-title">Professores:</span>
+      <span class="legend-title">Professores (aulas/sem):</span>
     </div>
 
     <div id="tables"></div>
@@ -1817,6 +1817,7 @@
     ]
   }
 };
+    const TEACHER_COUNTS = {"ALESANDRA": 3, "AMANDA": 16, "ANA CAROLINA": 24, "ANDRÉ": 28, "CLÁUDIA": 3, "GILIARD": 17, "GRACIELE": 20, "JEFFERSON": 17, "JOÃO MARCOS": 26, "JUNINHO": 16, "KARINE": 2, "KELLY": 27, "MARCOS": 23, "MIRIALAINE": 28, "PAULO": 3};
 
     const PERIODS = [
       { idx: 0, label: '1ª Aula', time: '07:00–07:50' },
@@ -1849,17 +1850,21 @@
     });
 
     EMBEDDED_DATA.teachers.forEach((t, i) => {
+      const count = TEACHER_COUNTS[t] || 0;
+      const labelAulas = count === 1 ? 'aula' : 'aulas';
       teacherColors[t] = PALETTE[i % PALETTE.length];
+
       const opt = document.createElement('option');
       opt.value = t;
-      opt.textContent = t;
+      opt.textContent = `${t} (${count} ${labelAulas})`;
       teacherSelect.appendChild(opt);
 
       const chip = document.createElement('span');
       chip.className = 'chip';
       chip.dataset.teacher = t;
       chip.style.background = teacherColors[t];
-      chip.textContent = t;
+      chip.textContent = `${t} (${count})`;
+      chip.title = `${t}: ${count} ${labelAulas} na semana`;
       chip.onclick = () => {
         teacherSelect.value = (teacherSelect.value === t) ? 'ALL' : t;
         render();
@@ -1913,7 +1918,8 @@
                 const div = document.createElement('div');
                 div.className = 'lesson' + (matchesTeacher ? '' : ' dimmed');
                 div.style.background = teacherColors[cell.teachers[0]] || '#334155';
-                div.innerHTML = `${cell.subject}<span class="teacher">${cell.teachers.join(' / ')}</span>`;
+                const teachersWithCounts = cell.teachers.map(t => `${t} (${TEACHER_COUNTS[t] || 0})`).join(' / ');
+                div.innerHTML = `${cell.subject}<span class="teacher">${teachersWithCounts}</span>`;
                 td.appendChild(div);
               }
               tr.appendChild(td);
