@@ -1,672 +1,504 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Horário Escolar — Ensino Fundamental</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --header-bg: #1e293b;
-      --break-bg: #fef3c7;
-      --break-text: #92400e;
-      --lunch-bg: #dbeafe;
-      --lunch-text: #1e40af;
-      --atpc-bg: #ede9fe;
-      --atpc-text: #5b21b6;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horário Escolar — Ensino Fundamental</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --border: #d8dee6;
+    --text: #1f2937;
+    --muted: #64748b;
+    --primary: #1e3a8a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.6rem;
+  }
+  header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+  }
+  .atpc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .atpc-badge {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .controls {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  select, button.reset-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    background: #fff;
+    cursor: pointer;
+  }
+  button.reset-btn {
+    background: #e2e8f0;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  button.reset-btn:hover {
+    background: #cbd5e1;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .prof-pill {
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .prof-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .prof-pill.dimmed {
+    opacity: 0.28;
+  }
+  .prof-pill.active {
+    outline: 3px solid #111827;
+    transform: scale(1.04);
+  }
+  .pair-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .pair-row.single-row {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  @media (max-width: 1100px) {
+    .pair-row {
+      grid-template-columns: 1fr;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-      line-height: 1.4;
-    }
-
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: var(--header-bg);
-      color: #fff;
-      padding: 20px 24px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    header p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .controls {
-      background: var(--card);
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: flex-end;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 200px;
-    }
-
-    .control-group label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    select, button {
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    select:focus, button:focus {
-      outline: 2px solid #2563eb;
-      outline-offset: 1px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    button.btn {
-      font-weight: 600;
-      background: #e2e8f0;
-      border: 1px solid #cbd5e1;
-      transition: all 0.15s ease;
-    }
-
-    button.btn:hover {
-      background: #cbd5e1;
-    }
-
-    button.btn-primary {
-      background: #1e293b;
-      color: #fff;
-      border-color: #1e293b;
-    }
-
-    button.btn-primary:hover {
-      background: #334155;
-    }
-
-    .mode-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      padding: 9px 18px;
-      border-radius: 8px;
-      font-weight: 600;
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .tab-btn.active {
-      background: #2563eb;
-      color: #fff;
-      border-color: #2563eb;
-    }
-
-    .legend {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-    }
-
-    .legend-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .legend-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-      border: 2px solid transparent;
-    }
-
-    .legend-chip:hover {
-      transform: translateY(-1px);
-    }
-
-    .legend-chip.dimmed {
-      opacity: 0.35;
-    }
-
-    .legend-chip.selected {
-      border-color: #0f172a;
-      box-shadow: 0 0 0 2px #fff inset;
-    }
-
-    .schedule-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-    }
-
-    .schedule-card-header {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      min-width: 780px;
-    }
-
-    th, td {
-      border: 1px solid #cbd5e1;
-      padding: 8px;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #e2e8f0;
-      color: #0f172a;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    th.time-col {
-      width: 125px;
-    }
-
-    td.time-cell {
-      background: #f8fafc;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: #1e293b;
-    }
-
-    td.time-cell span {
-      display: block;
-      font-weight: 500;
-      font-size: 0.76rem;
-      color: #64748b;
-      margin-top: 2px;
-    }
-
-    tr.break-row td {
-      background: var(--break-bg);
-      color: var(--break-text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 6px;
-    }
-
-    tr.lunch-row td {
-      background: var(--lunch-bg);
-      color: var(--lunch-text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 7px;
-    }
-
-    tr.atpc-row td {
-      background: var(--atpc-bg);
-      color: var(--atpc-text);
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 8px 6px;
-    }
-
-    .lesson-cell {
-      padding: 6px !important;
-      height: 76px;
-    }
-
-    .lesson-box {
-      height: 100%;
-      border-radius: 8px;
-      padding: 6px 8px;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 3px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-
-    .lesson-box.dimmed {
-      opacity: 0.18;
-      filter: grayscale(70%);
-    }
-
-    .lesson-subject {
-      font-weight: 700;
-      font-size: 0.86rem;
-      line-height: 1.15;
-    }
-
-    .lesson-prof {
-      font-size: 0.72rem;
-      font-weight: 600;
-      opacity: 0.95;
-      background: rgba(0, 0, 0, 0.2);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    .lesson-class {
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.22);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    .empty-slot {
-      color: #94a3b8;
-      font-size: 0.8rem;
-      font-style: italic;
-    }
-
-    @media print {
-      body {
-        background: #fff;
-        padding: 0;
-      }
-      .controls, .mode-tabs, .legend {
-        display: none !important;
-      }
-      .schedule-card {
-        break-inside: avoid;
-        box-shadow: none;
-        border: 1px solid #000;
-      }
-      .lesson-box {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      tr.break-row td, tr.lunch-row td, tr.atpc-row td {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
-  </style>
+  }
+  .class-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .class-card.hidden {
+    display: none;
+  }
+  .class-header {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .class-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .class-header .badge {
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 0.78rem;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 4px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  th {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  th:first-child, td.time-col {
+    width: 92px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.72rem;
+  }
+  tr.break-cafe td {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    font-weight: 700;
+    padding: 4px;
+  }
+  tr.break-almoco td {
+    background: #ffedd5 !important;
+    color: #9a3412 !important;
+    font-weight: 700;
+    padding: 4px;
+  }
+  td.lesson-cell {
+    transition: opacity 0.2s, filter 0.2s;
+    height: 48px;
+  }
+  td.lesson-cell .subj {
+    font-weight: 700;
+    font-size: 0.77rem;
+    line-height: 1.15;
+    margin-bottom: 2px;
+  }
+  td.lesson-cell .prof {
+    font-size: 0.65rem;
+    font-weight: 600;
+    opacity: 0.94;
+    line-height: 1.1;
+  }
+  td.lesson-cell.dimmed {
+    opacity: 0.14;
+    filter: grayscale(80%);
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .controls { display: none; }
+    .class-card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Horário Escolar — Ensino Fundamental</h1>
-        <p>Aulas de 50 min (07:00 – 14:00) • Café 09:30–09:40 • Almoço 11:20–12:20 • ATPC 14:20–16:00</p>
-      </div>
-    </header>
-
-    <div class="mode-tabs">
-      <button class="tab-btn active" id="tabTurmas" onclick="setMode('turmas')">Visão por Turma</button>
-      <button class="tab-btn" id="tabProfs" onclick="setMode('profs')">Visão por Professor</button>
+  <header>
+    <h1>Horário Escolar — Ensino Fundamental</h1>
+    <p>Aulas de 50 minutos • 07:00 às 14:00 • Café: 09:30–09:40 (após 3ª aula) • Almoço: 11:20–12:20 (após 5ª aula)</p>
+    <div class="atpc-bar">
+      <span class="atpc-badge">ATPCG: Segunda 14h20–16h00</span>
+      <span class="atpc-badge">ATPC Humanas: Terça 14h20–16h00</span>
+      <span class="atpc-badge">ATPC Linguagens: Quarta 14h20–16h00</span>
+      <span class="atpc-badge">ATPC Ciências: Quinta 14h20–16h00</span>
     </div>
+  </header>
 
-    <div class="controls">
-      <div class="control-group" id="classFilterGroup">
-        <label for="classSelect">Filtrar Turma</label>
-        <select id="classSelect" onchange="render()">
-          <option value="ALL">Todas as Turmas</option>
+  <section class="controls">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="classFilter">Turma:</label>
+        <select id="classFilter" onchange="applyFilters()">
+          <option value="ALL">Todas as turmas</option><option value="6ª A">6ª A</option><option value="6º B">6º B</option><option value="7º A">7º A</option><option value="7º B">7º B</option><option value="8º A">8º A</option><option value="9º A">9º A</option><option value="9º B">9º B</option>
         </select>
       </div>
-
-      <div class="control-group">
-        <label for="profSelect">Filtrar Professor</label>
-        <select id="profSelect" onchange="render()">
-          <option value="ALL">Todos os Professores</option>
+      <div class="filter-group">
+        <label for="profFilter">Professor:</label>
+        <select id="profFilter" onchange="applyFilters()">
+          <option value="ALL">Todos os professores</option><option value="ALESANDRA">ALESANDRA</option><option value="AMANDA">AMANDA</option><option value="ANA CAROLINA">ANA CAROLINA</option><option value="ANDRÉ">ANDRÉ</option><option value="CLÁUDIA">CLÁUDIA</option><option value="GILIARD">GILIARD</option><option value="GRACIELE">GRACIELE</option><option value="JEFFERSON">JEFFERSON</option><option value="JOÃO MARCOS">JOÃO MARCOS</option><option value="JUNINHO">JUNINHO</option><option value="KARINE">KARINE</option><option value="KELLY">KELLY</option><option value="MARCOS">MARCOS</option><option value="MIRIALAINE">MIRIALAINE</option><option value="PAULO">PAULO</option>
         </select>
       </div>
+      <button class="reset-btn" onclick="resetFilters()">Limpar Filtros</button>
+      <button class="reset-btn" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+    <div class="legend" id="profLegend">
+      <button class="prof-pill" data-prof="ALESANDRA" style="background-color:#C2185B; color:#FFFFFF;" onclick="toggleProfessor('ALESANDRA')">ALESANDRA</button><button class="prof-pill" data-prof="AMANDA" style="background-color:#7B1FA2; color:#FFFFFF;" onclick="toggleProfessor('AMANDA')">AMANDA</button><button class="prof-pill" data-prof="ANA CAROLINA" style="background-color:#1565C0; color:#FFFFFF;" onclick="toggleProfessor('ANA CAROLINA')">ANA CAROLINA</button><button class="prof-pill" data-prof="ANDRÉ" style="background-color:#00838F; color:#FFFFFF;" onclick="toggleProfessor('ANDRÉ')">ANDRÉ</button><button class="prof-pill" data-prof="CLÁUDIA" style="background-color:#2E7D32; color:#FFFFFF;" onclick="toggleProfessor('CLÁUDIA')">CLÁUDIA</button><button class="prof-pill" data-prof="GILIARD" style="background-color:#558B2F; color:#FFFFFF;" onclick="toggleProfessor('GILIARD')">GILIARD</button><button class="prof-pill" data-prof="GRACIELE" style="background-color:#EF6C00; color:#FFFFFF;" onclick="toggleProfessor('GRACIELE')">GRACIELE</button><button class="prof-pill" data-prof="JEFFERSON" style="background-color:#D84315; color:#FFFFFF;" onclick="toggleProfessor('JEFFERSON')">JEFFERSON</button><button class="prof-pill" data-prof="JOÃO MARCOS" style="background-color:#4E342E; color:#FFFFFF;" onclick="toggleProfessor('JOÃO MARCOS')">JOÃO MARCOS</button><button class="prof-pill" data-prof="JUNINHO" style="background-color:#37474F; color:#FFFFFF;" onclick="toggleProfessor('JUNINHO')">JUNINHO</button><button class="prof-pill" data-prof="KARINE" style="background-color:#AD1457; color:#FFFFFF;" onclick="toggleProfessor('KARINE')">KARINE</button><button class="prof-pill" data-prof="KELLY" style="background-color:#283593; color:#FFFFFF;" onclick="toggleProfessor('KELLY')">KELLY</button><button class="prof-pill" data-prof="MARCOS" style="background-color:#00695C; color:#FFFFFF;" onclick="toggleProfessor('MARCOS')">MARCOS</button><button class="prof-pill" data-prof="MIRIALAINE" style="background-color:#C62828; color:#FFFFFF;" onclick="toggleProfessor('MIRIALAINE')">MIRIALAINE</button><button class="prof-pill" data-prof="PAULO" style="background-color:#F9A825; color:#1A1A1A;" onclick="toggleProfessor('PAULO')">PAULO</button>
+    </div>
+  </section>
 
-      <div class="btn-group">
-        <button class="btn" onclick="resetFilters()">Limpar Filtros</button>
-        <button class="btn btn-primary" onclick="window.print()">Imprimir / PDF</button>
+  <main>
+    
+  <div class="pair-row">
+    
+    <div class="class-card" data-class-card="6ª A">
+      <div class="class-header">
+        <h2>6ª A</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6ª A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="6ª A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="6ª A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="6ª A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6ª A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="6ª A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="6ª A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="6ª A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6ª A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6ª A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">MIRIALAINE</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6ª A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6ª A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6ª A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6ª A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANDRÉ</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS|MIRIALAINE" data-class="6ª A" style="background: linear-gradient(135deg, #4E342E 50%, #C62828 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">JOÃO MARCOS / MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6ª A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6ª A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="6ª A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6ª A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS|MIRIALAINE" data-class="6ª A" style="background: linear-gradient(135deg, #4E342E 50%, #C62828 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">JOÃO MARCOS / MIRIALAINE</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="6ª A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="CLÁUDIA" data-class="6ª A" style="background-color: #2E7D32; color: #FFFFFF;"><div class="subj">História</div><div class="prof">CLÁUDIA</div></td><td class="lesson-cell" data-teachers="CLÁUDIA" data-class="6ª A" style="background-color: #2E7D32; color: #FFFFFF;"><div class="subj">História</div><div class="prof">CLÁUDIA</div></td><td class="lesson-cell" data-teachers="CLÁUDIA" data-class="6ª A" style="background-color: #2E7D32; color: #FFFFFF;"><div class="subj">História</div><div class="prof">CLÁUDIA</div></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <div class="legend">
-      <div class="legend-title">Cores por Professor (clique para filtrar)</div>
-      <div class="legend-items" id="legendItems"></div>
+    
+    
+    <div class="class-card" data-class-card="6º B">
+      <div class="class-header">
+        <h2>6º B</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="GILIARD" data-class="6º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="6º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="6º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="6º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="6º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="6º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="6º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="6º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="6º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="AMANDA|ANDRÉ" data-class="6º B" style="background: linear-gradient(135deg, #7B1FA2 50%, #00838F 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">AMANDA / ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="6º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="6º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="6º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">MIRIALAINE</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="AMANDA|ANDRÉ" data-class="6º B" style="background: linear-gradient(135deg, #7B1FA2 50%, #00838F 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">AMANDA / ANDRÉ</div></td><td class="lesson-cell" data-teachers="KARINE" data-class="6º B" style="background-color: #AD1457; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KARINE</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="6º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="6º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="KARINE" data-class="6º B" style="background-color: #AD1457; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KARINE</div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-
-    <div id="output"></div>
+    
+  </div>
+  <div class="pair-row">
+    
+    <div class="class-card" data-class-card="7º A">
+      <div class="class-header">
+        <h2>7º A</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="7º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="7º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="7º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="7º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="GRACIELE|ANA CAROLINA" data-class="7º A" style="background: linear-gradient(135deg, #EF6C00 50%, #1565C0 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">GRACIELE / ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="7º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="GRACIELE|ANA CAROLINA" data-class="7º A" style="background: linear-gradient(135deg, #EF6C00 50%, #1565C0 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">GRACIELE / ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="7º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="7º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    
+    <div class="class-card" data-class-card="7º B">
+      <div class="class-header">
+        <h2>7º B</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="AMANDA" data-class="7º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="7º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="7º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="7º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="KELLY" data-class="7º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="7º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="7º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="7º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="7º B" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="7º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANA CAROLINA</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="7º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="7º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="PAULO" data-class="7º B" style="background-color: #F9A825; color: #1A1A1A;"><div class="subj">História</div><div class="prof">PAULO</div></td><td class="lesson-cell" data-teachers="PAULO" data-class="7º B" style="background-color: #F9A825; color: #1A1A1A;"><div class="subj">História</div><div class="prof">PAULO</div></td><td class="lesson-cell" data-teachers="PAULO" data-class="7º B" style="background-color: #F9A825; color: #1A1A1A;"><div class="subj">História</div><div class="prof">PAULO</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+  </div>
+  <div class="pair-row single-row">
+    
+    <div class="class-card" data-class-card="8º A">
+      <div class="class-header">
+        <h2>8º A</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="8º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="8º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="8º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="8º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="8º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="8º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="8º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="8º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="8º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="8º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="8º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="8º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="8º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="8º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="8º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="8º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="8º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="8º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="8º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="MARCOS|KELLY" data-class="8º A" style="background: linear-gradient(135deg, #00695C 50%, #283593 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">MARCOS / KELLY</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="8º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ANDRÉ" data-class="8º A" style="background-color: #00838F; color: #FFFFFF;"><div class="subj">Ed. Financeira</div><div class="prof">ANDRÉ</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="8º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="8º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="MARCOS|KELLY" data-class="8º A" style="background: linear-gradient(135deg, #00695C 50%, #283593 50%); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.6);"><div class="subj">Eletivas</div><div class="prof">MARCOS / KELLY</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="8º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ALESANDRA" data-class="8º A" style="background-color: #C2185B; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ALESANDRA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="8º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="8º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+  </div>
+  <div class="pair-row">
+    
+    <div class="class-card" data-class-card="9º A">
+      <div class="class-header">
+        <h2>9º A</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="9º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="9º A" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="9º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º A" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="9º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="9º A" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º A" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º A" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º A" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="9º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="9º A" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º A" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="ALESANDRA" data-class="9º A" style="background-color: #C2185B; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ALESANDRA</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="9º A" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º A" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="ALESANDRA" data-class="9º A" style="background-color: #C2185B; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ALESANDRA</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    
+    <div class="class-card" data-class-card="9º B">
+      <div class="class-header">
+        <h2>9º B</h2>
+        <span class="badge">35 aulas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Segunda</th>
+              <th>Terça</th>
+              <th>Quarta</th>
+              <th>Quinta</th>
+              <th>Sexta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time-col"><strong>1ª Aula</strong><br><small>07:00 – 07:50</small></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="9º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="JUNINHO" data-class="9º B" style="background-color: #37474F; color: #FFFFFF;"><div class="subj">Ed. Física</div><div class="prof">JUNINHO</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td></tr><tr><td class="time-col"><strong>2ª Aula</strong><br><small>07:50 – 08:40</small></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td></tr><tr><td class="time-col"><strong>3ª Aula</strong><br><small>08:40 – 09:30</small></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="MARCOS" data-class="9º B" style="background-color: #00695C; color: #FFFFFF;"><div class="subj">Geografia</div><div class="prof">MARCOS</div></td></tr><tr class="break-cafe"><td class="time-col">CAFÉ<br><small>09:30 – 09:40</small></td><td colspan="5">☕ CAFÉ (09:30 – 09:40)</td></tr><tr><td class="time-col"><strong>4ª Aula</strong><br><small>09:40 – 10:30</small></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="9º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Projeto de vida</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Fund. da MAT</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="9º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Líng. Portug.</div><div class="prof">KELLY</div></td></tr><tr><td class="time-col"><strong>5ª Aula</strong><br><small>10:30 – 11:20</small></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="KELLY" data-class="9º B" style="background-color: #283593; color: #FFFFFF;"><div class="subj">Fund. da LP</div><div class="prof">KELLY</div></td><td class="lesson-cell" data-teachers="ANA CAROLINA" data-class="9º B" style="background-color: #1565C0; color: #FFFFFF;"><div class="subj">Matemática</div><div class="prof">ANA CAROLINA</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td></tr><tr class="break-almoco"><td class="time-col">ALMOÇO<br><small>11:20 – 12:20</small></td><td colspan="5">🍽️ ALMOÇO (11:20 – 12:20)</td></tr><tr><td class="time-col"><strong>6ª Aula</strong><br><small>12:20 – 13:10</small></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="9º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="GRACIELE" data-class="9º B" style="background-color: #EF6C00; color: #FFFFFF;"><div class="subj">Arte</div><div class="prof">GRACIELE</div></td><td class="lesson-cell" data-teachers="AMANDA" data-class="9º B" style="background-color: #7B1FA2; color: #FFFFFF;"><div class="subj">Inglês</div><div class="prof">AMANDA</div></td></tr><tr><td class="time-col"><strong>7ª Aula</strong><br><small>13:10 – 14:00</small></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Eletivas</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="MIRIALAINE" data-class="9º B" style="background-color: #C62828; color: #FFFFFF;"><div class="subj">Redação</div><div class="prof">MIRIALAINE</div></td><td class="lesson-cell" data-teachers="JEFFERSON" data-class="9º B" style="background-color: #D84315; color: #FFFFFF;"><div class="subj">Tecnologia</div><div class="prof">JEFFERSON</div></td><td class="lesson-cell" data-teachers="GILIARD" data-class="9º B" style="background-color: #558B2F; color: #FFFFFF;"><div class="subj">História</div><div class="prof">GILIARD</div></td><td class="lesson-cell" data-teachers="JOÃO MARCOS" data-class="9º B" style="background-color: #4E342E; color: #FFFFFF;"><div class="subj">CFB</div><div class="prof">JOÃO MARCOS</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
   </div>
 
+  </main>
+
   <script>
-    const DATA = {"classes": ["6ª A", "6º B", "7º A", "7º B", "8º A", "9º A", "9º B"], "days": ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"], "profs": ["ALESANDRA", "AMANDA", "ANA CAROLINA", "ANDRÉ", "CLÁUDIA", "GILIARD", "GRACIELE", "JEFFERSON", "JOÃO MARCOS", "JUNINHO", "KARINE", "KELLY", "MARCOS", "MIRIALAINE", "PAULO"], "schedule": {"6ª A": {"Segunda": [{"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 1}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 2}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 3}, {"subject": "Redação", "profs": ["KELLY"], "slot": 4}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 5}, {"subject": "Eletivas", "profs": ["JOÃO MARCOS", "MIRIALAINE"], "slot": 6}, {"subject": "Eletivas", "profs": ["JOÃO MARCOS", "MIRIALAINE"], "slot": 7}], "Terça": [{"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 2}, {"subject": "Fund. da MAT", "profs": ["ANDRÉ"], "slot": 3}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 4}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 5}, {"subject": "Tecnologia", "profs": ["ANA CAROLINA"], "slot": 6}, {"subject": "Tecnologia", "profs": ["ANA CAROLINA"], "slot": 7}], "Quarta": [{"subject": "Fund. da LP", "profs": ["MIRIALAINE"], "slot": 1}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 3}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 4}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 5}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 6}, {"subject": "História", "profs": ["CLÁUDIA"], "slot": 7}], "Quinta": [{"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 1}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 2}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 3}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 4}, {"subject": "Fund. da LP", "profs": ["MIRIALAINE"], "slot": 5}, {"subject": "Fund. da MAT", "profs": ["ANDRÉ"], "slot": 6}, {"subject": "História", "profs": ["CLÁUDIA"], "slot": 7}], "Sexta": [{"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 3}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 4}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 5}, {"subject": "Redação", "profs": ["KELLY"], "slot": 6}, {"subject": "História", "profs": ["CLÁUDIA"], "slot": 7}]}, "6º B": {"Segunda": [{"subject": "Arte", "profs": ["GRACIELE"], "slot": 1}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 2}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 3}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 4}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 5}, {"subject": "Eletivas", "profs": ["AMANDA", "ANDRÉ"], "slot": 6}, {"subject": "Eletivas", "profs": ["AMANDA", "ANDRÉ"], "slot": 7}], "Terça": [{"subject": "Arte", "profs": ["GRACIELE"], "slot": 1}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 2}, {"subject": "Fund. da LP", "profs": ["MIRIALAINE"], "slot": 3}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 4}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 5}, {"subject": "Fund. da MAT", "profs": ["ANDRÉ"], "slot": 6}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 7}], "Quarta": [{"subject": "Inglês", "profs": ["AMANDA"], "slot": 1}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 2}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 3}, {"subject": "História", "profs": ["GILIARD"], "slot": 4}, {"subject": "Tecnologia", "profs": ["ANA CAROLINA"], "slot": 5}, {"subject": "Tecnologia", "profs": ["ANA CAROLINA"], "slot": 6}, {"subject": "Redação", "profs": ["KARINE"], "slot": 7}], "Quinta": [{"subject": "Fund. da MAT", "profs": ["ANDRÉ"], "slot": 1}, {"subject": "História", "profs": ["GILIARD"], "slot": 2}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 3}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 4}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 5}, {"subject": "Fund. da LP", "profs": ["MIRIALAINE"], "slot": 6}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 7}], "Sexta": [{"subject": "Inglês", "profs": ["AMANDA"], "slot": 1}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 2}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 3}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 4}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 5}, {"subject": "História", "profs": ["GILIARD"], "slot": 6}, {"subject": "Redação", "profs": ["KARINE"], "slot": 7}]}, "7º A": {"Segunda": [{"subject": "História", "profs": ["GILIARD"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 2}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 3}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 4}, {"subject": "Redação", "profs": ["KELLY"], "slot": 5}, {"subject": "Eletivas", "profs": ["GRACIELE", "ANA CAROLINA"], "slot": 6}, {"subject": "Eletivas", "profs": ["GRACIELE", "ANA CAROLINA"], "slot": 7}], "Terça": [{"subject": "Inglês", "profs": ["AMANDA"], "slot": 1}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 2}, {"subject": "História", "profs": ["GILIARD"], "slot": 3}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 4}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 5}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 6}, {"subject": "Fund. da MAT", "profs": ["ANDRÉ"], "slot": 7}], "Quarta": [{"subject": "História", "profs": ["GILIARD"], "slot": 1}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 2}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 3}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 4}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 5}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 6}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 7}], "Quinta": [{"subject": "Arte", "profs": ["GRACIELE"], "slot": 1}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 3}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 4}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 5}, {"subject": "Redação", "profs": ["KELLY"], "slot": 6}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 7}], "Sexta": [{"subject": "Arte", "profs": ["GRACIELE"], "slot": 1}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 2}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 3}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 4}, {"subject": "Matemática", "profs": ["ANDRÉ"], "slot": 5}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 6}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 7}]}, "7º B": {"Segunda": [{"subject": "Geografia", "profs": ["MARCOS"], "slot": 1}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 3}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 4}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 5}, {"subject": "Eletivas", "profs": ["JUNINHO"], "slot": 6}, {"subject": "Eletivas", "profs": ["JUNINHO"], "slot": 7}], "Terça": [{"subject": "Redação", "profs": ["KELLY"], "slot": 1}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 2}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 3}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 4}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 5}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 6}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 7}], "Quarta": [{"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 2}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 3}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 4}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 5}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 6}, {"subject": "História", "profs": ["PAULO"], "slot": 7}], "Quinta": [{"subject": "Líng. Portug.", "profs": ["MIRIALAINE"], "slot": 1}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 2}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 3}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 4}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 5}, {"subject": "Fund. da MAT", "profs": ["ANA CAROLINA"], "slot": 6}, {"subject": "História", "profs": ["PAULO"], "slot": 7}], "Sexta": [{"subject": "Redação", "profs": ["KELLY"], "slot": 1}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 2}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 3}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 4}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 5}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 6}, {"subject": "História", "profs": ["PAULO"], "slot": 7}]}, "8º A": {"Segunda": [{"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 1}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 2}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 3}, {"subject": "Matemática", "profs": ["JEFFERSON"], "slot": 4}, {"subject": "História", "profs": ["GILIARD"], "slot": 5}, {"subject": "Eletivas", "profs": ["MARCOS", "KELLY"], "slot": 6}, {"subject": "Eletivas", "profs": ["MARCOS", "KELLY"], "slot": 7}], "Terça": [{"subject": "Geografia", "profs": ["MARCOS"], "slot": 1}, {"subject": "Matemática", "profs": ["JEFFERSON"], "slot": 2}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 3}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 4}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 5}, {"subject": "História", "profs": ["GILIARD"], "slot": 6}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 7}], "Quarta": [{"subject": "Matemática", "profs": ["JEFFERSON"], "slot": 1}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 3}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 4}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 5}, {"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 6}, {"subject": "Fund. da MAT", "profs": ["ALESANDRA"], "slot": 7}], "Quinta": [{"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 1}, {"subject": "Ed. Financeira", "profs": ["ANDRÉ"], "slot": 2}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 3}, {"subject": "Matemática", "profs": ["JEFFERSON"], "slot": 4}, {"subject": "Matemática", "profs": ["JEFFERSON"], "slot": 5}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 6}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 7}], "Sexta": [{"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 1}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 3}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 4}, {"subject": "História", "profs": ["GILIARD"], "slot": 5}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 6}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 7}]}, "9º A": {"Segunda": [{"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 1}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 2}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 3}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 4}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 5}, {"subject": "Eletivas", "profs": ["GILIARD"], "slot": 6}, {"subject": "Eletivas", "profs": ["GILIARD"], "slot": 7}], "Terça": [{"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 2}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 3}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 4}, {"subject": "História", "profs": ["GILIARD"], "slot": 5}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 6}, {"subject": "Fund. da MAT", "profs": ["ALESANDRA"], "slot": 7}], "Quarta": [{"subject": "Geografia", "profs": ["MARCOS"], "slot": 1}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 2}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 3}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 4}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 5}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 6}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 7}], "Quinta": [{"subject": "Geografia", "profs": ["MARCOS"], "slot": 1}, {"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 2}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 3}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 4}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 5}, {"subject": "História", "profs": ["GILIARD"], "slot": 6}, {"subject": "História", "profs": ["GILIARD"], "slot": 7}], "Sexta": [{"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 1}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 2}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 3}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 4}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 5}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 6}, {"subject": "Fund. da MAT", "profs": ["ALESANDRA"], "slot": 7}]}, "9º B": {"Segunda": [{"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 1}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 3}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 4}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 5}, {"subject": "Eletivas", "profs": ["JEFFERSON"], "slot": 6}, {"subject": "Eletivas", "profs": ["JEFFERSON"], "slot": 7}], "Terça": [{"subject": "História", "profs": ["GILIARD"], "slot": 1}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 3}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 4}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 5}, {"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 6}, {"subject": "Redação", "profs": ["MIRIALAINE"], "slot": 7}], "Quarta": [{"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 1}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 2}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 3}, {"subject": "Tecnologia", "profs": ["JEFFERSON"], "slot": 4}, {"subject": "Arte", "profs": ["GRACIELE"], "slot": 5}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 6}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 7}], "Quinta": [{"subject": "Inglês", "profs": ["AMANDA"], "slot": 1}, {"subject": "Geografia", "profs": ["MARCOS"], "slot": 2}, {"subject": "Líng. Portug.", "profs": ["KELLY"], "slot": 3}, {"subject": "Fund. da MAT", "profs": ["ANA CAROLINA"], "slot": 4}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 5}, {"subject": "Projeto de vida", "profs": ["GRACIELE"], "slot": 6}, {"subject": "CFB", "profs": ["JOÃO MARCOS"], "slot": 7}], "Sexta": [{"subject": "História", "profs": ["GILIARD"], "slot": 1}, {"subject": "História", "profs": ["GILIARD"], "slot": 2}, {"subject": "Matemática", "profs": ["ANA CAROLINA"], "slot": 3}, {"subject": "Fund. da MAT", "profs": ["ANA CAROLINA"], "slot": 4}, {"subject": "Fund. da LP", "profs": ["KELLY"], "slot": 5}, {"subject": "Inglês", "profs": ["AMANDA"], "slot": 6}, {"subject": "Ed. Física", "profs": ["JUNINHO"], "slot": 7}]}}};
-    const PROF_COLORS = {"ALESANDRA": "#B91C1C", "AMANDA": "#1D4ED8", "ANA CAROLINA": "#047857", "ANDRÉ": "#6D28D9", "CLÁUDIA": "#C2410C", "GILIARD": "#0F766E", "GRACIELE": "#BE185D", "JEFFERSON": "#4338CA", "JOÃO MARCOS": "#15803D", "JUNINHO": "#B45309", "KARINE": "#A21CAF", "KELLY": "#0369A1", "MARCOS": "#3F6212", "MIRIALAINE": "#991B1B", "PAULO": "#334155"};
-    const TIME_SLOTS = [["1ª aula", "07:00 – 07:50"], ["2ª aula", "07:50 – 08:40"], ["3ª aula", "08:40 – 09:30"], ["4ª aula", "09:40 – 10:30"], ["5ª aula", "10:30 – 11:20"], ["6ª aula", "12:20 – 13:10"], ["7ª aula", "13:10 – 14:00"]];
-    let currentMode = 'turmas';
+    function applyFilters() {
+      const selectedClass = document.getElementById('classFilter').value;
+      const selectedProf = document.getElementById('profFilter').value;
 
-    const ATPC_INFO = {
-      "Segunda": "ATPCG (14:20 – 16:00)",
-      "Terça": "ATPC Humanas (14:20 – 16:00)",
-      "Quarta": "ATPC Linguagens (14:20 – 16:00)",
-      "Quinta": "ATPC Ciências (14:20 – 16:00)",
-      "Sexta": "—"
-    };
-
-    function init() {
-      const classSelect = document.getElementById('classSelect');
-      DATA.classes.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        classSelect.appendChild(opt);
-      });
-
-      const profSelect = document.getElementById('profSelect');
-      DATA.profs.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p;
-        opt.textContent = p;
-        profSelect.appendChild(opt);
-      });
-
-      renderLegend();
-      render();
-    }
-
-    function renderLegend() {
-      const container = document.getElementById('legendItems');
-      const selectedProf = document.getElementById('profSelect').value;
-      container.innerHTML = '';
-
-      DATA.profs.forEach(p => {
-        const chip = document.createElement('span');
-        chip.className = 'legend-chip';
-        if (selectedProf !== 'ALL') {
-          chip.classList.add(selectedProf === p ? 'selected' : 'dimmed');
+      // Filter class cards
+      document.querySelectorAll('.class-card').forEach(card => {
+        const c = card.getAttribute('data-class-card');
+        if (selectedClass === 'ALL' || c === selectedClass) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
         }
-        chip.style.backgroundColor = PROF_COLORS[p] || '#334155';
-        chip.textContent = p;
-        chip.onclick = () => {
-          const sel = document.getElementById('profSelect');
-          sel.value = (sel.value === p) ? 'ALL' : p;
-          render();
-        };
-        container.appendChild(chip);
+      });
+
+      // Highlight professor cells
+      document.querySelectorAll('.lesson-cell').forEach(cell => {
+        const ts = cell.getAttribute('data-teachers').split('|');
+        if (selectedProf === 'ALL' || ts.includes(selectedProf)) {
+          cell.classList.remove('dimmed');
+        } else {
+          cell.classList.add('dimmed');
+        }
+      });
+
+      // Update pills
+      document.querySelectorAll('.prof-pill').forEach(pill => {
+        const p = pill.getAttribute('data-prof');
+        pill.classList.remove('active', 'dimmed');
+        if (selectedProf !== 'ALL') {
+          if (p === selectedProf) pill.classList.add('active');
+          else pill.classList.add('dimmed');
+        }
       });
     }
 
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById('tabTurmas').classList.toggle('active', mode === 'turmas');
-      document.getElementById('tabProfs').classList.toggle('active', mode === 'profs');
-      document.getElementById('classFilterGroup').style.display = (mode === 'turmas') ? 'flex' : 'none';
-      render();
+    function toggleProfessor(prof) {
+      const sel = document.getElementById('profFilter');
+      if (sel.value === prof) sel.value = 'ALL';
+      else sel.value = prof;
+      applyFilters();
     }
 
     function resetFilters() {
-      document.getElementById('classSelect').value = 'ALL';
-      document.getElementById('profSelect').value = 'ALL';
-      render();
+      document.getElementById('classFilter').value = 'ALL';
+      document.getElementById('profFilter').value = 'ALL';
+      applyFilters();
     }
-
-    function getBoxBackground(profs) {
-      if (profs.length === 1) {
-        return PROF_COLORS[profs[0]] || '#334155';
-      }
-      if (profs.length >= 2) {
-        const c1 = PROF_COLORS[profs[0]] || '#334155';
-        const c2 = PROF_COLORS[profs[1]] || '#475569';
-        return `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
-      }
-      return '#64748b';
-    }
-
-    function renderByClass() {
-      const selectedClass = document.getElementById('classSelect').value;
-      const selectedProf = document.getElementById('profSelect').value;
-      const output = document.getElementById('output');
-      output.innerHTML = '';
-
-      const classesToShow = selectedClass === 'ALL' ? DATA.classes : [selectedClass];
-
-      classesToShow.forEach(cls => {
-        const card = document.createElement('div');
-        card.className = 'schedule-card';
-
-        let html = `
-          <div class="schedule-card-header">
-            <span>Turma: ${cls}</span>
-            <span style="font-size:0.85rem;font-weight:500;color:#cbd5e1;">Ensino Fundamental</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="time-col">Horário</th>
-                  ${DATA.days.map(d => `<th>${d}</th>`).join('')}
-                </tr>
-              </thead>
-              <tbody>
-        `;
-
-        for (let s = 0; s < 7; s++) {
-          const [label, range] = TIME_SLOTS[s];
-          html += `<tr><td class="time-cell">${label}<span>${range}</span></td>`;
-
-          DATA.days.forEach(d => {
-            const lesson = DATA.schedule[cls][d][s];
-            const matchesProf = selectedProf === 'ALL' || lesson.profs.includes(selectedProf);
-            const bg = getBoxBackground(lesson.profs);
-            const dimClass = matchesProf ? '' : 'dimmed';
-
-            html += `
-              <td class="lesson-cell">
-                <div class="lesson-box ${dimClass}" style="background: ${bg};">
-                  <div class="lesson-subject">${lesson.subject}</div>
-                  <div class="lesson-prof">${lesson.profs.join(' / ')}</div>
-                </div>
-              </td>
-            `;
-          });
-
-          html += `</tr>`;
-
-          if (s === 2) {
-            html += `<tr class="break-row"><td colspan="6">CAFÉ / INTERVALO — 09:30 às 09:40</td></tr>`;
-          }
-          if (s === 4) {
-            html += `<tr class="lunch-row"><td colspan="6">ALMOÇO — 11:20 às 12:20</td></tr>`;
-          }
-        }
-
-        html += `
-          <tr class="atpc-row">
-            <td>ATPC<br><span style="font-weight:500;font-size:0.75rem;">14:20 – 16:00</span></td>
-            ${DATA.days.map(d => `<td>${ATPC_INFO[d]}</td>`).join('')}
-          </tr>
-        `;
-
-        html += `</tbody></table></div>`;
-        card.innerHTML = html;
-        output.appendChild(card);
-      });
-    }
-
-    function renderByProf() {
-      const selectedProf = document.getElementById('profSelect').value;
-      const output = document.getElementById('output');
-      output.innerHTML = '';
-
-      const profsToShow = selectedProf === 'ALL' ? DATA.profs : [selectedProf];
-
-      profsToShow.forEach(prof => {
-        const color = PROF_COLORS[prof] || '#334155';
-        let totalLessons = 0;
-
-        // Build lookup grid
-        const grid = {};
-        DATA.days.forEach(d => {
-          grid[d] = Array(7).fill(null);
-        });
-
-        DATA.classes.forEach(cls => {
-          DATA.days.forEach(d => {
-            for (let s = 0; s < 7; s++) {
-              const lesson = DATA.schedule[cls][d][s];
-              if (lesson.profs.includes(prof)) {
-                grid[d][s] = { class: cls, subject: lesson.subject, profs: lesson.profs };
-                totalLessons++;
-              }
-            }
-          });
-        });
-
-        const card = document.createElement('div');
-        card.className = 'schedule-card';
-
-        let html = `
-          <div class="schedule-card-header" style="background:${color};">
-            <span>Professor(a): ${prof}</span>
-            <span style="font-size:0.88rem;font-weight:600;background:rgba(0,0,0,0.2);padding:2px 10px;border-radius:999px;">${totalLessons} aulas/semana</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="time-col">Horário</th>
-                  ${DATA.days.map(d => `<th>${d}</th>`).join('')}
-                </tr>
-              </thead>
-              <tbody>
-        `;
-
-        for (let s = 0; s < 7; s++) {
-          const [label, range] = TIME_SLOTS[s];
-          html += `<tr><td class="time-cell">${label}<span>${range}</span></td>`;
-
-          DATA.days.forEach(d => {
-            const entry = grid[d][s];
-            if (entry) {
-              html += `
-                <td class="lesson-cell">
-                  <div class="lesson-box" style="background:${color};">
-                    <div class="lesson-subject">${entry.subject}</div>
-                    <div class="lesson-class">${entry.class}</div>
-                  </div>
-                </td>
-              `;
-            } else {
-              html += `<td class="lesson-cell"><span class="empty-slot">—</span></td>`;
-            }
-          });
-
-          html += `</tr>`;
-
-          if (s === 2) {
-            html += `<tr class="break-row"><td colspan="6">CAFÉ / INTERVALO — 09:30 às 09:40</td></tr>`;
-          }
-          if (s === 4) {
-            html += `<tr class="lunch-row"><td colspan="6">ALMOÇO — 11:20 às 12:20</td></tr>`;
-          }
-        }
-
-        html += `
-          <tr class="atpc-row">
-            <td>ATPC<br><span style="font-weight:500;font-size:0.75rem;">14:20 – 16:00</span></td>
-            ${DATA.days.map(d => `<td>${ATPC_INFO[d]}</td>`).join('')}
-          </tr>
-        `;
-
-        html += `</tbody></table></div>`;
-        card.innerHTML = html;
-        output.appendChild(card);
-      });
-    }
-
-    function render() {
-      renderLegend();
-      if (currentMode === 'turmas') {
-        renderByClass();
-      } else {
-        renderByProf();
-      }
-    }
-
-    init();
   </script>
 </body>
 </html>
