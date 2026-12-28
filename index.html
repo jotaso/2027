@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade Horária Escolar</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    select, button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.btn-clear {
+      background: #e2e8f0;
+      font-weight: 600;
+      border-color: #cbd5e1;
+    }
+    button.btn-print {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .legend {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .legend-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .chip:hover { transform: scale(1.05); }
+    .chip.active { outline: 3px solid #0f172a; outline-offset: 1px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.15rem;
+      color: #0f172a;
+      background: #dbeafe;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 6px;
+    }
+    .time-col {
+      width: 120px;
+      background: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #0f172a;
+    }
+    .break-row td {
+      background: #f59e0b;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px;
+      letter-spacing: 0.03em;
+    }
+    .lesson {
+      border-radius: 6px;
+      padding: 7px 4px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      transition: opacity 0.15s;
+    }
+    .lesson .teacher {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+    .dimmed { opacity: 0.18; }
+    .atpc-bar {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .atpc-bar strong { color: var(--text); }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .filters, .btn-clear, .btn-print { display: none; }
+      .card { box-shadow: none; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Grade Horária Escolar (07:00–14:00)</h1>
+        <div class="sub">Aulas de 50 min • Café 09:30–09:40 • Almoço 11:20–12:20 • Máx. 3 aulas/dia por professor na mesma sala</div>
+      </div>
+      <div class="filters">
+        <label>
+          Filtrar por Turma
+          <select id="classFilter"><option value="ALL">Todas as Turmas</option></select>
+        </label>
+        <label>
+          Filtrar por Professor
+          <select id="teacherFilter"><option value="ALL">Todos os Professores</option></select>
+        </label>
+        <button class="btn-clear" onclick="resetFilters()">Limpar</button>
+        <button class="btn-print" onclick="window.print()">Imprimir</button>
+      </div>
+    </header>
+
+    <div class="legend" id="legend">
+      <span class="legend-title">Professores:</span>
+    </div>
+
+    <div id="tables"></div>
+
+    <div class="atpc-bar">
+      <strong>ATPCs (14h20–16h00):</strong>
+      Segunda: <strong>ATPCG</strong> •
+      Terça: <strong>Humanas</strong> •
+      Quarta: <strong>Linguagens</strong> •
+      Quinta: <strong>Ciências</strong>
+    </div>
+  </div>
+
+  <script>
+    const EMBEDDED_DATA = {
+  "classes": [
+    "6ª A",
+    "6º B",
+    "7º A",
+    "7º B",
+    "8º A",
+    "9º A",
+    "9º B"
+  ],
+  "teachers": [
+    "ALESANDRA",
+    "AMANDA",
+    "ANA CAROLINA",
+    "ANDRÉ",
+    "CLÁUDIA",
+    "GILIARD",
+    "GRACIELE",
+    "JEFFERSON",
+    "JOÃO MARCOS",
+    "JUNINHO",
+    "KARINE",
+    "KELLY",
+    "MARCOS",
+    "MIRIALAINE",
+    "PAULO"
+  ],
+  "days": [
+    "Segunda",
+    "Terça",
+    "Quarta",
+    "Quinta",
+    "Sexta"
+  ],
+  "schedule": {
+    "6ª A": [
+      [
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JOÃO MARCOS",
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JOÃO MARCOS",
+            "MIRIALAINE"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "CLÁUDIA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "CLÁUDIA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "CLÁUDIA"
+          ]
+        }
+      ]
+    ],
+    "6º B": [
+      [
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "AMANDA",
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "AMANDA",
+            "ANDRÉ"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KARINE"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KARINE"
+          ]
+        }
+      ]
+    ],
+    "7º A": [
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "GRACIELE",
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "GRACIELE",
+            "ANA CAROLINA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        }
+      ]
+    ],
+    "7º B": [
+      [
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JUNINHO"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "KELLY"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "PAULO"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "PAULO"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "PAULO"
+          ]
+        }
+      ]
+    ],
+    "8º A": [
+      [
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "MARCOS",
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "MARCOS",
+            "KELLY"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Ed. Financeira",
+          "teachers": [
+            "ANDRÉ"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ALESANDRA"
+          ]
+        }
+      ]
+    ],
+    "9º A": [
+      [
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "GILIARD"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ALESANDRA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ALESANDRA"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        }
+      ]
+    ],
+    "9º B": [
+      [
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Fund. da MAT",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Eletivas",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Inglês",
+          "teachers": [
+            "AMANDA"
+          ]
+        },
+        {
+          "subject": "Arte",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "Tecnologia",
+          "teachers": [
+            "JEFFERSON"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Fund. da LP",
+          "teachers": [
+            "KELLY"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Ed. Física",
+          "teachers": [
+            "JUNINHO"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Matemática",
+          "teachers": [
+            "ANA CAROLINA"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        },
+        {
+          "subject": "Redação",
+          "teachers": [
+            "MIRIALAINE"
+          ]
+        }
+      ],
+      [
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "Líng. Portug.",
+          "teachers": [
+            "KELLY"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "História",
+          "teachers": [
+            "GILIARD"
+          ]
+        },
+        {
+          "subject": "Geografia",
+          "teachers": [
+            "MARCOS"
+          ]
+        },
+        {
+          "subject": "Projeto de vida",
+          "teachers": [
+            "GRACIELE"
+          ]
+        },
+        {
+          "subject": "CFB",
+          "teachers": [
+            "JOÃO MARCOS"
+          ]
+        }
+      ]
+    ]
+  }
+};
+
+    const PERIODS = [
+      { idx: 0, label: '1ª Aula', time: '07:00–07:50' },
+      { idx: 1, label: '2ª Aula', time: '07:50–08:40' },
+      { idx: 2, label: '3ª Aula', time: '08:40–09:30' },
+      { break: true, label: 'CAFÉ • 09:30–09:40' },
+      { idx: 3, label: '4ª Aula', time: '09:40–10:30' },
+      { idx: 4, label: '5ª Aula', time: '10:30–11:20' },
+      { break: true, label: 'ALMOÇO • 11:20–12:20' },
+      { idx: 5, label: '6ª Aula', time: '12:20–13:10' },
+      { idx: 6, label: '7ª Aula', time: '13:10–14:00' },
+    ];
+
+    const PALETTE = [
+      '#1d4ed8', '#15803d', '#ca8a04', '#be185d', '#6d28d9',
+      '#c2410c', '#0e7490', '#9333ea', '#b91c1c', '#3730a3',
+      '#4d7c0f', '#a21caf', '#0f766e', '#b45309', '#334155'
+    ];
+
+    const teacherColors = {};
+    const classSelect = document.getElementById('classFilter');
+    const teacherSelect = document.getElementById('teacherFilter');
+    const legend = document.getElementById('legend');
+
+    EMBEDDED_DATA.classes.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      classSelect.appendChild(opt);
+    });
+
+    EMBEDDED_DATA.teachers.forEach((t, i) => {
+      teacherColors[t] = PALETTE[i % PALETTE.length];
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      teacherSelect.appendChild(opt);
+
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.dataset.teacher = t;
+      chip.style.background = teacherColors[t];
+      chip.textContent = t;
+      chip.onclick = () => {
+        teacherSelect.value = (teacherSelect.value === t) ? 'ALL' : t;
+        render();
+      };
+      legend.appendChild(chip);
+    });
+
+    classSelect.onchange = render;
+    teacherSelect.onchange = render;
+
+    function resetFilters() {
+      classSelect.value = 'ALL';
+      teacherSelect.value = 'ALL';
+      render();
+    }
+
+    function render() {
+      const selClass = classSelect.value;
+      const selTeacher = teacherSelect.value;
+
+      document.querySelectorAll('.chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.teacher === selTeacher);
+      });
+
+      const container = document.getElementById('tables');
+      container.innerHTML = '';
+
+      const classesToShow = selClass === 'ALL' ? EMBEDDED_DATA.classes : [selClass];
+
+      classesToShow.forEach(cls => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h2>Turma: ${cls}</h2>`;
+
+        const table = document.createElement('table');
+        table.innerHTML = `<thead><tr><th class="time-col">Horário</th>${EMBEDDED_DATA.days.map(d => `<th>${d}</th>`).join('')}</tr></thead>`;
+        const tbody = document.createElement('tbody');
+
+        PERIODS.forEach(p => {
+          const tr = document.createElement('tr');
+          if (p.break) {
+            tr.className = 'break-row';
+            tr.innerHTML = `<td colspan="6">${p.label}</td>`;
+          } else {
+            tr.innerHTML = `<td class="time-col">${p.label}<br><span style="font-weight:400;color:#475569">${p.time}</span></td>`;
+            EMBEDDED_DATA.days.forEach((_, d) => {
+              const td = document.createElement('td');
+              const cell = EMBEDDED_DATA.schedule[cls][d][p.idx];
+              if (cell) {
+                const matchesTeacher = selTeacher === 'ALL' || cell.teachers.includes(selTeacher);
+                const div = document.createElement('div');
+                div.className = 'lesson' + (matchesTeacher ? '' : ' dimmed');
+                div.style.background = teacherColors[cell.teachers[0]] || '#334155';
+                div.innerHTML = `${cell.subject}<span class="teacher">${cell.teachers.join(' / ')}</span>`;
+                td.appendChild(div);
+              }
+              tr.appendChild(td);
+            });
+          }
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        card.appendChild(table);
+        container.appendChild(card);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
