@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Três Botões para Links Externos</title>
+    <title>Três Botões Quadrados</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -17,24 +17,30 @@
 
         .container {
             display: flex;
-            gap: 15px;
+            gap: 20px;
             flex-wrap: wrap;
             justify-content: center;
         }
 
         .btn {
-            display: inline-block;
-            padding: 12px 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 140px;
+            height: 140px;
+            padding: 15px;
+            box-sizing: border-box;
             font-size: 16px;
             font-weight: bold;
             color: #ffffff;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 0; /* Cantos perfeitamente retos */
             transition: transform 0.2s, opacity 0.2s;
         }
 
         .btn:hover {
-            transform: translateY(-2px);
+            transform: translateY(-4px);
             opacity: 0.9;
         }
 
