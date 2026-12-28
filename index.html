@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Três Botões para Links Externos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-1 { background-color: #4285F4; } /* Azul */
+        .btn-2 { background-color: #FF0000; } /* Vermelho */
+        .btn-3 { background-color: #24292e; } /* Escuro */
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="https://jotaso.github.io/2027/ef.html" target="_blank" rel="noopener noreferrer" class="btn btn-1">
+            Ir para o Ensino Fundamental
+        </a>
+        <a href="https://jotaso.github.io/2027/em.html" target="_blank" rel="noopener noreferrer" class="btn btn-2">
+            Ir para o Ensino Médio
+        </a>
+        <a href="https://jotaso.github.io/2027/ef.html" target="_blank" rel="noopener noreferrer" class="btn btn-3">
+            Ir para o Fundamental
+        </a>
+    </div>
+
+</body>
+</html>
